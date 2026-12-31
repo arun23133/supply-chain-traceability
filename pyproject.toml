@@ -1,0 +1,23 @@
+[build-system]
+requires=["setuptools>=61"]
+build-backend="setuptools.build_meta"
+
+[project]
+name="supply-chain-traceability"
+version="1.0.0"
+description="Blockchain-style supply-chain traceability: batches, custody chain, signed QR provenance, hash-chained audit, recalls, supplier scoring"
+readme="README.md"
+requires-python=">=3.10"
+license={text="MIT"}
+authors=[{name="Arun Patil"}]
+keywords=["supply-chain","traceability","blockchain","provenance","qr","audit-log"]
+dependencies=[]
+
+[project.scripts]
+supply-chain="supply_chain.cli:main"
+
+[tool.setuptools.packages.find]
+include=["supply_chain*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
