@@ -1,0 +1,4 @@
+{"_note":"DEMO DATA - fictional, for illustration only",
+ "supplier":{"name":"Demo Farms Cooperative","country":"IN","contact_email":"ops@demo-farms.example","certifications":["ISO 22000"]},
+ "product":{"name":"Demo Cold-Pressed Groundnut Oil 1L","sku":"DEMO-OIL-1L","category":"food"},
+ "batch":{"quantity":5000,"origin":"Belagavi, Karnataka (demo)","manufactured_at":"2026-12-01T08:00:00+00:00","expires_at":"2027-06-01T08:00:00+00:00"}}
