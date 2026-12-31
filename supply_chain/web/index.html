@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Supply-Chain Traceability</title><style>
+body{font-family:system-ui,sans-serif;margin:0;background:#0b1220;color:#e8eef7}header{padding:28px 5vw;background:linear-gradient(120deg,#0f766e,#164e63)}
+main{padding:20px 5vw;max-width:1100px;margin:auto}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.card{background:#131e33;border:1px solid #263650;border-radius:14px;padding:16px}.big{font-size:30px;font-weight:700}
+button{background:#14b8a6;border:0;border-radius:8px;padding:9px 14px;font-weight:600;cursor:pointer}input,select{padding:9px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff}
+pre{white-space:pre-wrap;word-break:break-all;background:#0f172a;padding:14px;border-radius:10px;max-height:420px;overflow:auto}
+.timeline{border-left:3px solid #14b8a6;margin-left:8px;padding-left:18px}.timeline div{margin:12px 0}.muted{color:#94a3b8}</style></head>
+<body><header><h1>Supply-Chain Traceability</h1><p>Product batches, custody chain, signed QR provenance, hash-chained audit, recalls &amp; supplier scoring. Demo data is fictional.</p></header>
+<main><section class="cards" id="stats"></section>
+<h2>Batch provenance</h2><p class="muted">Pick a batch to see its full custody timeline, compliance checks and QR payload.</p>
+<select id="batch"></select> <button onclick="loadProv()">Load provenance</button> <button onclick="loadQr()">QR payload</button>
+<div id="prov"></div><h2>Verify a QR payload</h2><input id="payload" size="60" placeholder="paste payload"> <button onclick="verify()">Verify</button><pre id="out"></pre>
+<h2>Suppliers</h2><div id="suppliers"></div></main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+async function j(u,o){const r=await fetch(u,o);return r.json()}
+async function init(){const s=await j('/api/stats');
+ $('stats').innerHTML=[['Suppliers',s.suppliers],['Products',s.products],['Batches',s.batches],['Custody events',s.custody_events],['Open recalls',s.open_recalls],['Audit valid',s.audit.valid]]
+ .map(([k,v])=>`<div class="card"><div class="muted">${esc(k)}</div><div class="big">${esc(v)}</div></div>`).join('');
+ const b=await j('/api/batches');$('batch').innerHTML=b.map(x=>`<option value="${esc(x.id)}">${esc(x.id)} — ${esc(x.status)} (${esc(x.quantity)})</option>`).join('')||'<option>No batches — run with --seed-demo</option>';
+ const sup=await j('/api/suppliers');$('suppliers').innerHTML=sup.map(x=>`<div class="card"><b>${esc(x.name)}</b> (${esc(x.country)})<br>Score ${esc(x.score.score)} · Grade ${esc(x.score.grade)} · ${esc((x.certifications||[]).join(', '))}</div>`).join('');
+ if(b.length)loadProv();}
+async function loadProv(){const p=await j('/api/batches/'+encodeURIComponent($('batch').value)+'/provenance');
+ $('prov').innerHTML=`<h3>${esc(p.product.name)}</h3><p class="muted">SKU ${esc(p.product.sku)} · Origin ${esc(p.batch.origin)} · Status ${esc(p.batch.status)} · Compliant: ${esc(p.compliance.compliant)}</p>
+ <div class="timeline">${p.events.map(e=>`<div><b>${esc(e.event_type)}</b> — ${esc(e.location)}<br><span class="muted">${esc(e.occurred_at)} · ${esc(e.actor)}${e.temperature_c!=null?' · '+esc(e.temperature_c)+'°C':''}</span></div>`).join('')}</div>
+ <pre>${esc(JSON.stringify(p.compliance,null,2))}</pre>`;}
+async function loadQr(){const q=await j('/api/batches/'+encodeURIComponent($('batch').value)+'/qr');$('payload').value=q.payload;$('out').textContent=JSON.stringify(q,null,2)}
+async function verify(){const r=await j('/api/qr/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({payload:$('payload').value})});$('out').textContent=JSON.stringify(r,null,2)}
+init();
+</script></body></html>
